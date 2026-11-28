@@ -1,2 +1,48 @@
 # iran-nastaliq-fixer
-Patch script that fixes colliding dots in IranNastaliq 2.001. Ships no font data.  Topics: persian, nastaliq, font, fonttools, opentype, arabic-script
+# IranNastaliq dot-fix patch · پچ اصلاح نقطه‌های فونت ایران‌نستعلیق
+
+فونت **IranNastaliq 2.001** در بسیاری از ترکیب‌ها (مثل «نبید»، «بیم»، «ییم»، «پیچان»، «پچ») نقطه‌های حروف مجاور را روی هم می‌اندازد.
+این ابزار **فقط یک پچ** است: فایل فونت (یا هر طرح و خطی از آن) در این مخزن **نیست**. هر کس نسخهٔ قانونی‌اش از فونت را دارد، می‌دهد به اسکریپت و نسخهٔ اصلاح‌شده را روی دستگاه خودش می‌سازد.
+
+IranNastaliq 2.001 collides the dots of neighbouring letters inside many words. This repository contains **only a patch** — no font data. You supply your own legitimately obtained copy and generate the fixed font locally.
+
+## استفاده / Usage
+
+```bash
+pip install fonttools
+python3 patch_iran_nastaliq.py IranNastaliq.ttf
+# → IranNastaliq-fixed.ttf  (کنار فایل ورودی)
+```
+
+گزینه‌ها / options:
+
+| گزینه | کار |
+|---|---|
+| `-o OUT.ttf` | مسیر خروجی |
+| `--family-name "Name"` | نام خانوادهٔ فونت خروجی را عوض می‌کند (برای نصب هم‌زمان با نسخهٔ اصلی) |
+| `--force` | بازنویسی خروجی موجود |
+
+اسکریپت فقط روی همان نسخه (IranNastaliq، Version 2.001، ۳۳۰۲ گلیف) کار می‌کند و روی فایل دیگر یا فایل قبلاً پچ‌شده خطا می‌دهد و چیزی نمی‌نویسد.
+
+## نصب روی دبیان / Install on Debian
+
+```bash
+mkdir -p ~/.local/share/fonts
+cp IranNastaliq-fixed.ttf ~/.local/share/fonts/
+fc-cache -fv
+```
+
+## چطور کار می‌کند / How it works
+
+- برای هر ترکیبی که نقطه‌هاش برخورد داشت، گلیف از **فونت خودِ کاربر** کپی می‌شود و فقط کانتورهای نقطه جابه‌جا می‌شوند (بیشتر عمودی، در موارد سخت افقی هم).
+- گلیف جدید در GDEF و GPOS (اتصال cursive و mark) ثبت می‌شود و یک قانون زنجیره‌ای در `calt` فقط در همان زمینه آن را جایگزین می‌کند.
+- گلیف‌های اصلی دست‌نخورده می‌مانند، `cmap` عوض نمی‌شود، و جدول‌های منسوخ `hdmx`/`LTSH`/`VDMX` حذف می‌شوند.
+- `patch_data.json.gz` فقط شامل نام گلیف‌ها، اندیس کانتور نقطه‌ها، مقدار شیفت و قانون‌هاست (حدود ۳۵ کیلوبایت).
+
+شش دور محاسبه انجام شده؛ روی نمونه‌ای بزرگ از کلمات ۲ تا ۶ حرفی، برخوردهای پایدار از ~۲۸۰۰ به ~۲۸۰ رسیده (حدود ۹۰٪ کاهش). ترکیب‌هایی که فاصلهٔ حروفشان به زمینه بستگی دارد (مثلاً بعد از «ز» و «و») پوشش داده نشده‌اند.
+
+## مجوز / License
+
+- فونت اصلی متعلق به scict.ir / Hamoonsoft است (طراح: حسین زاهدی، خوشنویس: امیر فلسفی) و تابع مجوز خودش است. این مخزن آن را بازنشر نمی‌کند و هیچ حقی دربارهٔ آن نمی‌دهد.
+- نام «IranNastaliq» علامت تجاری ثبت‌شدهٔ hamoonsoft.com است؛ برای فایل بازنشرنشده‌ی شخصی مشکلی نیست، ولی اگر خروجی را جایی پخش می‌کنی از `--family-name` استفاده کن و پیش از آن مجوز فونت را بخوان.
+- مجوز اسکریپت و داده‌ی پچ را خودت انتخاب کن (مثلاً MIT) و فایل `LICENSE` را اضافه کن.
